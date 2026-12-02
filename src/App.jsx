@@ -26,10 +26,45 @@ const valorantGallery = [
   },
 ]
 
+const aiCreationPath = '/assets/ai-creation'
+const aiVideo = (file, label) => ({
+  src: `${aiCreationPath}/${file}.mp4`,
+  poster: `${aiCreationPath}/${file}.jpg`,
+  label,
+})
+
 const projects = [
   {
-    id: 'valorant',
+    id: 'ai-creation',
     number: '01',
+    title: 'AI 创作',
+    subtitle: '为 AI 产品海外增长制作的社媒视频广告',
+    category: '海外增长 · 广告创意',
+    cover: `${aiCreationPath}/one-dollar-heist.jpg`,
+    results: ['1 美元广告系列', 'AI 梦核创意广告'],
+    description: '面向海外社媒用户，用不同的创意形式展示 AI 视频生成能做出什么。',
+    videoSections: [
+      {
+        title: '1 美元广告系列',
+        eyebrow: 'WHAT CAN $1 MAKE?',
+        description: '把「1 美元能生成多长的视频？」变成一组广告创意。以 Seedance 2.5 Flash 为例，25 秒指生成的创意正片时长，片头和片尾另计。',
+        videos: [
+          aiVideo('life-photo-studio', '人生照相馆'),
+          aiVideo('one-dollar-heist', '一美元劫案'),
+          aiVideo('budget-funeral', '预算的葬礼'),
+        ],
+      },
+      {
+        title: 'AI 梦核创意广告',
+        eyebrow: 'AI DREAMCORE',
+        description: '用梦核风格探索 AI 视频广告的另一种表达：从熟悉的场景出发，营造若即若离的梦境感。',
+        videos: [aiVideo('dreamcore', '梦核')],
+      },
+    ],
+  },
+  {
+    id: 'valorant',
+    number: '02',
     title: '无畏契约账号运营',
     subtitle: '以玩家痛点驱动的游戏内容增长',
     category: '游戏内容运营',
@@ -45,7 +80,7 @@ const projects = [
   },
   {
     id: 'rongrong',
-    number: '02',
+    number: '03',
     title: '绒绒旧巷 AIGC IP',
     subtitle: '让原创角色在内容里持续生长',
     category: 'AIGC 内容创作',
@@ -75,7 +110,7 @@ const projects = [
   },
   {
     id: 'meituan',
-    number: '03',
+    number: '04',
     title: '美团 AI 产品社媒运营',
     subtitle: '用内容让 AI 功能变得可感知',
     category: '产品社媒运营',
@@ -97,7 +132,7 @@ const projects = [
   },
   {
     id: 'shuidi',
-    number: '04',
+    number: '05',
     title: '水滴保险口播优化',
     subtitle: '让信息密度与用户停留共同提升',
     category: '短视频内容优化',
@@ -131,6 +166,12 @@ function App() {
   }
 
   const selectedProjectVideos = selectedProject?.videos ?? (selectedProject?.video ? [selectedProject.video] : [])
+  const videoSections = selectedProject?.videoSections ?? (selectedProjectVideos.length ? [{
+    title: 'AIGC 动漫合集',
+    eyebrow: 'AIGC ANIMATION',
+    description: `现已收录 ${selectedProjectVideos.length} 期内容，可直接播放查看角色设定、剧情演绎与动态漫成片效果。`,
+    videos: selectedProjectVideos,
+  }] : [])
 
   return (
     <main>
@@ -255,22 +296,24 @@ function App() {
           <section className="project-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" onMouseDown={(event) => event.stopPropagation()}>
             <button className="modal-close" onClick={() => setSelectedProject(null)} aria-label="关闭项目详情">×</button>
             <div className="modal-title"><p className="eyebrow">{selectedProject.number} / {selectedProject.category}</p><h2 id="modal-title">{selectedProject.title}</h2><p>{selectedProject.description}</p></div>
-            <div className="modal-body">
-              <div><h3>我的职责</h3><ul>{selectedProject.responsibilities.map((item) => <li key={item}>{item}</li>)}</ul></div>
-              <div><h3>核心结果</h3><div className="modal-results">{selectedProject.results.map((result) => <span key={result}>{result}</span>)}</div></div>
-            </div>
+            {selectedProject.responsibilities && (
+              <div className="modal-body">
+                <div><h3>我的职责</h3><ul>{selectedProject.responsibilities.map((item) => <li key={item}>{item}</li>)}</ul></div>
+                <div><h3>核心结果</h3><div className="modal-results">{selectedProject.results.map((result) => <span key={result}>{result}</span>)}</div></div>
+              </div>
+            )}
             {selectedProject.links && (
               <div className="project-links" aria-label="项目账号链接">
                 {selectedProject.links.map((link) => <a key={link.url} href={link.url} target="_blank" rel="noreferrer">{link.label} <ArrowIcon /></a>)}
               </div>
             )}
-            {selectedProjectVideos.length > 0 && (
-              <section className="video-showcase" aria-label="AIGC 动漫作品">
-                <div className="video-showcase-copy"><p className="eyebrow">AIGC ANIMATION</p><h3>AIGC 动漫合集</h3><p>现已收录 {selectedProjectVideos.length} 期内容，可直接播放查看角色设定、剧情演绎与动态漫成片效果。</p></div>
+            {videoSections.map((section) => (
+              <section className="video-showcase" aria-label={section.title} key={section.title}>
+                <div className="video-showcase-copy"><p className="eyebrow">{section.eyebrow}</p><h3>{section.title}</h3><p>{section.description}</p></div>
                 <div className="video-grid">
-                  {selectedProjectVideos.map((video) => (
+                  {section.videos.map((video) => (
                     <article className="video-card" key={video.src}>
-                      <video controls preload="metadata" poster={video.poster}>
+                      <video controls playsInline preload="none" poster={video.poster} aria-label={video.label}>
                         <source src={video.src} type="video/mp4" />
                         你的浏览器暂不支持视频播放。
                       </video>
@@ -279,7 +322,7 @@ function App() {
                   ))}
                 </div>
               </section>
-            )}
+            ))}
             {selectedProject.gallerySections ? (
               <section className="project-gallery-sections" aria-label="无畏契约完整案例与数据图集">
                 <div className="gallery-intro"><p className="eyebrow">COMPLETE GALLERY</p><h3>作品与数据图集</h3><p>按平台与素材类型整理，点击任意图片可查看原图详情。</p></div>
@@ -296,7 +339,7 @@ function App() {
                   </section>
                 ))}
               </section>
-            ) : (
+            ) : selectedProject.images?.length > 0 && (
               <div className="gallery" aria-label="点击查看图片详情">
                 {selectedProject.images.map((image) => (
                   <button className="gallery-item" key={image.src} onClick={() => setSelectedImage({ ...image, projectTitle: selectedProject.title })}>
